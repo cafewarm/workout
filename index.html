@@ -176,6 +176,9 @@ button:focus-visible,[tabindex]:focus-visible,input:focus-visible{outline:2px so
 #dMsg{font-size:19px;letter-spacing:2px;color:var(--a);min-height:1.3em;text-align:center}
 #done .big{width:100%;margin-top:auto}
 @media (orientation:landscape) and (max-height:560px){#done{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto auto 1fr auto auto;column-gap:16px}#done>.hrow,#done>.rule,#done h2{grid-column:1/-1}#done h2{font-size:34px}#dBox{grid-column:1;grid-row:4/7;max-height:none}#dLog{grid-column:2;grid-row:4;font-size:16px}#dMsg{grid-column:2;grid-row:5;font-size:16px}#done .big{grid-column:2;grid-row:6}}
+/* update prompt */
+#upd{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top));transform:translateX(-50%);z-index:60;display:flex;gap:10px;align-items:center;padding:4px 4px 4px 12px;border:1px solid var(--a3);background:var(--bg);color:var(--a3);font-size:18px;letter-spacing:2px;white-space:nowrap;box-shadow:0 0 14px rgba(255,120,10,.55);text-shadow:var(--glow)}
+#upd button{min-height:32px;padding:0 12px;border:0;background:var(--a2);color:#170f08;font:inherit;letter-spacing:2px;text-shadow:none}
 /* landscape */
 @media (orientation:landscape) and (max-height:560px){
  #app{max-width:1000px;gap:6px;padding-top:calc(8px + env(safe-area-inset-top));padding-bottom:calc(8px + env(safe-area-inset-bottom))}
@@ -198,7 +201,7 @@ button:focus-visible,[tabindex]:focus-visible,input:focus-visible{outline:2px so
 </style>
 </head>
 <body>
-<div id="crt" aria-hidden="true"></div><div id="gfx" aria-hidden="true"></div>
+<div id="crt" aria-hidden="true"></div><div id="upd" role="status" class="vt" hidden><span></span><button type="button"></button></div><div id="gfx" aria-hidden="true"></div>
 <div id="app">
 <header id="top">
  <span id="led" class="blink" aria-hidden="true"></span>
@@ -246,7 +249,7 @@ button:focus-visible,[tabindex]:focus-visible,input:focus-visible{outline:2px so
  <div id="snd"><span class="vt lbl" data-t="sound"></span><button id="sndb" class="ob vt" type="button"></button></div>
  <div class="note vt" data-t="scalenote"></div>
  <div style="flex:1"></div>
- <div class="vt" style="font-size:13px;color:#5c3510;text-align:right">BUILD v7</div>
+ <div class="vt" style="font-size:13px;color:#5c3510;text-align:right">BUILD v8</div>
  <button id="ok" class="big" type="button" data-t="confirm"></button>
 </section>
 
@@ -311,24 +314,25 @@ button:focus-visible,[tabindex]:focus-visible,input:focus-visible{outline:2px so
 
 <script>
 'use strict';
+let updW=null,updGo=false;
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const LS={get(k,d){try{const v=localStorage.getItem('wk.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('wk.'+k,JSON.stringify(v))}catch(e){}}};
 
 /* ---------- text ---------- */
 const T={
-en:{org:'BUREAU OF CORPOREAL MAINTENANCE',select:'SELECT PROTOCOL',cleared:'CLEARED',scan:'SUBJECT SCAN · TARGET ZONES',ant:'ANTERIOR',post:'POSTERIOR',duration:'DURATION',exercises:'EXERCISES',intensity:'INTENSITY',tapagain:'TAP AGAIN TO BEGIN',paused:'PAUSED',approved:'APPROVED',record:'SESSIONS ON RECORD',msgs:['SPINAL INTEGRITY: RESTORED','POSTURE CLEARANCE: GRANTED','CORE STABILITY: ABOVE NOMINAL','NO COMPLAINTS FROM THE BACK OFFICE','MAINTENANCE INTERVAL RESET','SUBJECT STATUS: OPTIMAL'],mTotal:'TRAINING TIME',mEx:'EXERCISE TIME',idx:'EXERCISE INDEX',thenrest:'THEN REST',tapres:'TAP TO RESUME',begin:'BEGIN PROTOCOL',params:'SESSION PARAMETERS',length:'SESSION LENGTH',strain:'STRAIN INDEX',sound:'SOUND',on:'ON',off:'OFF',scalenote:'EXERCISE AND REST DURATIONS SCALE WITH SESSION LENGTH. SEQUENCE REMAINS UNCHANGED.',confirm:'CONFIRM',standby:'STAND BY',abort:'ABORT',first:'FIRST',remaining:'SEC REMAINING',current:'CURRENT EXERCISE',rest:'REST',restT:'REST',next:'NEXT',total:'TOTAL',left:'LEFT',pause:'PAUSE',resume:'RESUME',dir:'REVERSE DIRECTION',complete:'PROTOCOL COMPLETE',return:'RETURN',abortq:'TAP × AGAIN TO ABORT',protocol:'PROTOCOL',ready:'READY',pending:'PENDING',ex:'EXERCISE',settings:'Session settings',prev:'Previous',skip:'Skip',close:'Close',L:'LEFT',R:'RIGHT',min:'MIN',done:'COMPLETED',
+en:{org:'BUREAU OF CORPOREAL MAINTENANCE',select:'SELECT PROTOCOL',cleared:'CLEARED',scan:'SUBJECT SCAN · TARGET ZONES',ant:'ANTERIOR',post:'POSTERIOR',duration:'DURATION',exercises:'EXERCISES',intensity:'INTENSITY',tapagain:'TAP AGAIN TO BEGIN',paused:'PAUSED',newver:'NEW VERSION',reload:'RELOAD',approved:'APPROVED',record:'SESSIONS ON RECORD',msgs:['SPINAL INTEGRITY: RESTORED','POSTURE CLEARANCE: GRANTED','CORE STABILITY: ABOVE NOMINAL','NO COMPLAINTS FROM THE BACK OFFICE','MAINTENANCE INTERVAL RESET','SUBJECT STATUS: OPTIMAL'],mTotal:'TRAINING TIME',mEx:'EXERCISE TIME',idx:'EXERCISE INDEX',thenrest:'THEN REST',tapres:'TAP TO RESUME',begin:'BEGIN PROTOCOL',params:'SESSION PARAMETERS',length:'SESSION LENGTH',strain:'STRAIN INDEX',sound:'SOUND',on:'ON',off:'OFF',scalenote:'EXERCISE AND REST DURATIONS SCALE WITH SESSION LENGTH. SEQUENCE REMAINS UNCHANGED.',confirm:'CONFIRM',standby:'STAND BY',abort:'ABORT',first:'FIRST',remaining:'SEC REMAINING',current:'CURRENT EXERCISE',rest:'REST',restT:'REST',next:'NEXT',total:'TOTAL',left:'LEFT',pause:'PAUSE',resume:'RESUME',dir:'REVERSE DIRECTION',complete:'PROTOCOL COMPLETE',return:'RETURN',abortq:'TAP × AGAIN TO ABORT',protocol:'PROTOCOL',ready:'READY',pending:'PENDING',ex:'EXERCISE',settings:'Session settings',prev:'Previous',skip:'Skip',close:'Close',L:'LEFT',R:'RIGHT',min:'MIN',done:'COMPLETED',
  faces:['IDLE','LIGHT','STANDARD','DEMANDING','SEVERE','TERMINAL'],
  prot:['LOWER BACK','NECK & SHOULDERS','CORE','HIPS','UPPER BACK','FULL BODY'],
  legend:['ERECTOR SPINAE','GLUTES','ABDOMINALS · OBLIQUES'],
  n:{bridge:'SINGLE-LEG BRIDGE',side:'SIDE PLANK LIFT',bird:'BIRD DOG',plank:'PLANK',circle:'UPPER CIRCLE CRUNCH',rev:'REVERSE CRUNCH',toe:'TABLETOP TOE TAPS',swim:'SWIMMER'},
  c:{bridge:'HEEL DOWN · HIPS UP · HOLD',side:'HIPS DOWN · LIFT · BODY IN LINE',bird:'OPPOSITE ARM + LEG · BACK FLAT',plank:'BELLY TIGHT · NO SAGGING · BREATHE',circle:'SMALL CIRCLES · SWITCH AT HALF',rev:'FROM TABLETOP · LIFT TAILBONE',toe:'LOWER ONE FOOT · TAP · ALTERNATE',swim:'ARMS + LEGS UP · FLUTTER'},alt:'ALTERNATING'},
-de:{org:'AMT FÜR KÖRPERLICHE INSTANDHALTUNG',select:'PROTOKOLL WÄHLEN',cleared:'FREIGEGEBEN',scan:'KÖRPERSCAN · ZIELZONEN',ant:'VORNE',post:'HINTEN',duration:'DAUER',exercises:'ÜBUNGEN',intensity:'INTENSITÄT',tapagain:'NOCHMAL TIPPEN ZUM START',paused:'PAUSIERT',approved:'GENEHMIGT',record:'SITZUNGEN IM REGISTER',msgs:['WIRBELSÄULE: INSTAND GESETZT','HALTUNGSFREIGABE: ERTEILT','RUMPFSTABILITÄT: ÜBER SOLL','KEINE BESCHWERDEN AUS DEM RÜCKEN-BÜRO','WARTUNGSINTERVALL ZURÜCKGESETZT','SUBJEKTSTATUS: OPTIMAL'],mTotal:'TRAININGSZEIT',mEx:'ÜBUNGSZEIT',idx:'ÜBUNGSÜBERSICHT',thenrest:'DANACH ERHOLUNG',tapres:'TIPPEN ZUM FORTSETZEN',begin:'PROTOKOLL STARTEN',params:'SITZUNGSPARAMETER',length:'TRAININGSDAUER',strain:'BELASTUNGSINDEX',sound:'TON',on:'EIN',off:'AUS',scalenote:'ÜBUNGS- UND PAUSENZEITEN SKALIEREN MIT DER TRAININGSDAUER. DER ABLAUF BLEIBT GLEICH.',confirm:'BESTÄTIGEN',standby:'BEREITHALTEN',abort:'ABBRECHEN',first:'ZUERST',remaining:'SEK ÜBRIG',current:'AKTUELLE ÜBUNG',rest:'ERHOLUNG',restT:'ERHOLUNG',next:'NÄCHSTE',total:'GESAMT',left:'ÜBRIG',pause:'PAUSE',resume:'WEITER',dir:'RICHTUNG WECHSELN',complete:'PROTOKOLL ABGESCHLOSSEN',return:'ZURÜCK',abortq:'× NOCHMAL ZUM ABBRECHEN',protocol:'PROTOKOLL',ready:'BEREIT',pending:'AUSSTEHEND',ex:'ÜBUNG',settings:'Einstellungen',prev:'Zurück',skip:'Überspringen',close:'Schließen',L:'LINKS',R:'RECHTS',min:'MIN',done:'ERLEDIGT',
+de:{org:'AMT FÜR KÖRPERLICHE INSTANDHALTUNG',select:'PROTOKOLL WÄHLEN',cleared:'FREIGEGEBEN',scan:'KÖRPERSCAN · ZIELZONEN',ant:'VORNE',post:'HINTEN',duration:'DAUER',exercises:'ÜBUNGEN',intensity:'INTENSITÄT',tapagain:'NOCHMAL TIPPEN ZUM START',paused:'PAUSIERT',newver:'NEUE VERSION',reload:'NEU LADEN',approved:'GENEHMIGT',record:'SITZUNGEN IM REGISTER',msgs:['WIRBELSÄULE: INSTAND GESETZT','HALTUNGSFREIGABE: ERTEILT','RUMPFSTABILITÄT: ÜBER SOLL','KEINE BESCHWERDEN AUS DEM RÜCKEN-BÜRO','WARTUNGSINTERVALL ZURÜCKGESETZT','SUBJEKTSTATUS: OPTIMAL'],mTotal:'TRAININGSZEIT',mEx:'ÜBUNGSZEIT',idx:'ÜBUNGSÜBERSICHT',thenrest:'DANACH ERHOLUNG',tapres:'TIPPEN ZUM FORTSETZEN',begin:'PROTOKOLL STARTEN',params:'SITZUNGSPARAMETER',length:'TRAININGSDAUER',strain:'BELASTUNGSINDEX',sound:'TON',on:'EIN',off:'AUS',scalenote:'ÜBUNGS- UND PAUSENZEITEN SKALIEREN MIT DER TRAININGSDAUER. DER ABLAUF BLEIBT GLEICH.',confirm:'BESTÄTIGEN',standby:'BEREITHALTEN',abort:'ABBRECHEN',first:'ZUERST',remaining:'SEK ÜBRIG',current:'AKTUELLE ÜBUNG',rest:'ERHOLUNG',restT:'ERHOLUNG',next:'NÄCHSTE',total:'GESAMT',left:'ÜBRIG',pause:'PAUSE',resume:'WEITER',dir:'RICHTUNG WECHSELN',complete:'PROTOKOLL ABGESCHLOSSEN',return:'ZURÜCK',abortq:'× NOCHMAL ZUM ABBRECHEN',protocol:'PROTOKOLL',ready:'BEREIT',pending:'AUSSTEHEND',ex:'ÜBUNG',settings:'Einstellungen',prev:'Zurück',skip:'Überspringen',close:'Schließen',L:'LINKS',R:'RECHTS',min:'MIN',done:'ERLEDIGT',
  faces:['GEMÜTLICH','LEICHT','STANDARD','FORDERND','HEFTIG','TERMINAL'],
  prot:['UNTERER RÜCKEN','NACKEN & SCHULTERN','RUMPF','HÜFTE','OBERER RÜCKEN','GANZKÖRPER'],
  legend:['RÜCKENSTRECKER','GESÄSS','BAUCH · SEITLICHE BAUCHMUSKELN'],
  n:{bridge:'EINBEINIGE BRÜCKE',side:'SEITSTÜTZ MIT HÜFTHEBEN',bird:'BIRD DOG',plank:'UNTERARMSTÜTZ',circle:'KREIS-CRUNCH',rev:'REVERSE CRUNCH',toe:'TOE TAPS AUS TISCHPOSITION',swim:'SCHWIMMER'},
  c:{bridge:'FERSE DRÜCKT · HÜFTE HOCH · HALTEN',side:'HÜFTE SENKEN · HEBEN · KÖRPER IN LINIE',bird:'ARM + GEGENBEIN · RÜCKEN GERADE',plank:'BAUCH FEST · NICHT DURCHHÄNGEN · ATMEN',circle:'KLEINE KREISE · WECHSEL ZUR HALBZEIT',rev:'AUS TISCHPOSITION · STEISS ANHEBEN',toe:'EINEN FUSS SENKEN · TIPPEN · WECHSELN',swim:'ARME + BEINE HOCH · PADDELN'},alt:'IM WECHSEL'},
-sv:{org:'VERKET FÖR KROPPSLIGT UNDERHÅLL',select:'VÄLJ PROTOKOLL',cleared:'GODKÄNDA',scan:'KROPPSSKANNING · MÅLZONER',ant:'FRAMSIDA',post:'BAKSIDA',duration:'LÄNGD',exercises:'ÖVNINGAR',intensity:'INTENSITET',tapagain:'TRYCK IGEN FÖR ATT STARTA',paused:'PAUSAT',approved:'GODKÄNT',record:'PASS I REGISTRET',msgs:['RYGGRADEN: ÅTERSTÄLLD','HÅLLNINGSTILLSTÅND: BEVILJAT','BÅLSTABILITET: ÖVER NORM','INGA KLAGOMÅL FRÅN RYGGKONTORET','UNDERHÅLLSINTERVALL NOLLSTÄLLT','SUBJEKTSTATUS: OPTIMAL'],mTotal:'PASSTID',mEx:'ÖVNINGSTID',idx:'ÖVNINGSÖVERSIKT',thenrest:'SEDAN VILA',tapres:'TRYCK FÖR ATT FORTSÄTTA',begin:'STARTA PROTOKOLL',params:'PASSPARAMETRAR',length:'PASSLÄNGD',strain:'BELASTNINGSINDEX',sound:'LJUD',on:'PÅ',off:'AV',scalenote:'ÖVNINGS- OCH VILOTIDER SKALAS MED PASSLÄNGDEN. ORDNINGEN ÄR DENSAMMA.',confirm:'BEKRÄFTA',standby:'STÅ REDO',abort:'AVBRYT',first:'FÖRST',remaining:'SEK KVAR',current:'AKTUELL ÖVNING',rest:'VILA',restT:'VILA',next:'NÄSTA',total:'TOTALT',left:'KVAR',pause:'PAUS',resume:'FORTSÄTT',dir:'BYT RIKTNING',complete:'PROTOKOLL SLUTFÖRT',return:'TILLBAKA',abortq:'TRYCK × IGEN FÖR ATT AVBRYTA',protocol:'PROTOKOLL',ready:'REDO',pending:'VÄNTAR',ex:'ÖVNING',settings:'Inställningar',prev:'Föregående',skip:'Hoppa över',close:'Stäng',L:'VÄNSTER',R:'HÖGER',min:'MIN',done:'KLART',
+sv:{org:'VERKET FÖR KROPPSLIGT UNDERHÅLL',select:'VÄLJ PROTOKOLL',cleared:'GODKÄNDA',scan:'KROPPSSKANNING · MÅLZONER',ant:'FRAMSIDA',post:'BAKSIDA',duration:'LÄNGD',exercises:'ÖVNINGAR',intensity:'INTENSITET',tapagain:'TRYCK IGEN FÖR ATT STARTA',paused:'PAUSAT',newver:'NY VERSION',reload:'LADDA OM',approved:'GODKÄNT',record:'PASS I REGISTRET',msgs:['RYGGRADEN: ÅTERSTÄLLD','HÅLLNINGSTILLSTÅND: BEVILJAT','BÅLSTABILITET: ÖVER NORM','INGA KLAGOMÅL FRÅN RYGGKONTORET','UNDERHÅLLSINTERVALL NOLLSTÄLLT','SUBJEKTSTATUS: OPTIMAL'],mTotal:'PASSTID',mEx:'ÖVNINGSTID',idx:'ÖVNINGSÖVERSIKT',thenrest:'SEDAN VILA',tapres:'TRYCK FÖR ATT FORTSÄTTA',begin:'STARTA PROTOKOLL',params:'PASSPARAMETRAR',length:'PASSLÄNGD',strain:'BELASTNINGSINDEX',sound:'LJUD',on:'PÅ',off:'AV',scalenote:'ÖVNINGS- OCH VILOTIDER SKALAS MED PASSLÄNGDEN. ORDNINGEN ÄR DENSAMMA.',confirm:'BEKRÄFTA',standby:'STÅ REDO',abort:'AVBRYT',first:'FÖRST',remaining:'SEK KVAR',current:'AKTUELL ÖVNING',rest:'VILA',restT:'VILA',next:'NÄSTA',total:'TOTALT',left:'KVAR',pause:'PAUS',resume:'FORTSÄTT',dir:'BYT RIKTNING',complete:'PROTOKOLL SLUTFÖRT',return:'TILLBAKA',abortq:'TRYCK × IGEN FÖR ATT AVBRYTA',protocol:'PROTOKOLL',ready:'REDO',pending:'VÄNTAR',ex:'ÖVNING',settings:'Inställningar',prev:'Föregående',skip:'Hoppa över',close:'Stäng',L:'VÄNSTER',R:'HÖGER',min:'MIN',done:'KLART',
  faces:['VILSAMT','LÄTT','STANDARD','KRÄVANDE','HÅRT','TERMINAL'],
  prot:['LÄNDRYGG','NACKE & AXLAR','BÅL','HÖFTER','ÖVRE RYGG','HELKROPP'],
  legend:['RYGGSTRÄCKARE','SÄTESMUSKLER','MAGE · SNEDA BUKMUSKLER'],
@@ -428,7 +432,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 
 /* ---------- screens ---------- */
 let cur='home';
-function show(id){for(const s of ['home','cd','run','done','ov'])$('#'+s).hidden=s!==id;const pv=cur;cur=id;$('#gear').hidden=id!=='home';if(pv!==id){const g=$('#gfx');g.classList.remove('go');void g.offsetWidth;g.classList.add('go')}if(id==='home')homeLoop();if(id==='ov')ovLoop()}
+function show(id){for(const s of ['home','cd','run','done','ov'])$('#'+s).hidden=s!==id;const pv=cur;cur=id;$('#gear').hidden=id!=='home';if(pv!==id){const g=$('#gfx');g.classList.remove('go');void g.offsetWidth;g.classList.add('go')}if(id==='home')homeLoop();if(typeof updShow==='function')updShow();if(id==='ov')ovLoop()}
 
 /* ---------- render text ---------- */
 function renderLang(){
@@ -445,6 +449,7 @@ function renderLang(){
  renderLen();
  if(cur==='run'){paint(true);setPZ()}
  if(cur==='ov')ovRender();
+ if(typeof updShow==='function'&&updW)updShow();
 }
 function renderLen(fromSlider){
  const d=durs(),l=level(),tot=totalSec();
@@ -635,7 +640,18 @@ document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault
 /* ---------- init ---------- */
 els=mkFig($('#dsvg'));oF=mkFig($('#osvg'));dF=mkFig($('#dsvg2'));$('#dsvg2').insertAdjacentHTML('beforeend','<g class="spk"></g>');
 renderLang();show('home');
-if('serviceWorker'in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js');
+/* ---------- update prompt (like Gefühlsrad) ---------- */
+function updShow(){const b=$('#upd');if(!updW||cur==='run'||cur==='cd'){b.hidden=true;return}b.querySelector('span').textContent=t('newver');b.querySelector('button').textContent=t('reload');b.hidden=false}
+if('serviceWorker'in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){
+ $('#upd button').addEventListener('click',()=>{updGo=true;$('#upd').hidden=true;updW&&updW.postMessage('skip')});
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{if(updGo)location.reload()});
+ navigator.serviceWorker.register('sw.js').then(reg=>{
+  const ask=w=>{updW=w;updShow()};
+  if(reg.waiting&&navigator.serviceWorker.controller)ask(reg.waiting);
+  reg.addEventListener('updatefound',()=>{const n=reg.installing;n&&n.addEventListener('statechange',()=>{if(n.state==='installed'&&navigator.serviceWorker.controller)ask(n)})});
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')reg.update().catch(()=>{})});
+ }).catch(()=>{});
+}
 </script>
 </body>
 </html>
