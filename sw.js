@@ -1,5 +1,5 @@
 // Bump VERSION on every change → open apps show "NEW VERSION · RELOAD".
-const VERSION='v10';
+const VERSION='v11';
 const CACHE='workout-'+VERSION, FONTS='workout-fonts';
 const FILES=['./','index.html','manifest.webmanifest','icon.svg','icon-180.png','icon-512.png'];
 const FONT_CSS='https://fonts.googleapis.com/css2?family=VT323&family=Space+Mono:wght@400;700&display=swap';

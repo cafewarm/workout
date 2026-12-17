@@ -177,6 +177,10 @@ button:focus-visible,[tabindex]:focus-visible,input:focus-visible{outline:2px so
 #done .big{width:100%;margin-top:auto}
 @media (orientation:landscape) and (max-height:560px){#done{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto auto 1fr auto auto;column-gap:16px}#done>.hrow,#done>.rule,#done h2{grid-column:1/-1}#done h2{font-size:34px}#dBox{grid-column:1;grid-row:4/7;max-height:none}#dLog{grid-column:2;grid-row:4;font-size:16px}#dMsg{grid-column:2;grid-row:5;font-size:16px}#done .big{grid-column:2;grid-row:6}}
 #runctl[hidden]{display:none!important}
+/* CRT flash */
+#flx{position:fixed;inset:0;z-index:48;pointer-events:none;mix-blend-mode:screen;background:radial-gradient(ellipse 80% 70% at 50% 50%,rgba(255,214,168,.85),rgba(255,190,130,.55) 75%,rgba(255,170,100,.35));opacity:0}
+#flx.go{animation:flx .6s cubic-bezier(.2,.6,.3,1)}
+@keyframes flx{0%{opacity:0}6%{opacity:.9}12%{opacity:.45}18%{opacity:.75}100%{opacity:0}}
 /* update prompt */
 #upd{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top));transform:translateX(-50%);z-index:60;display:flex;gap:10px;align-items:center;padding:4px 4px 4px 12px;border:1px solid var(--a3);background:var(--bg);color:var(--a3);font-size:18px;letter-spacing:2px;white-space:nowrap;box-shadow:0 0 14px rgba(255,120,10,.55);text-shadow:var(--glow)}
 #upd button{min-height:32px;padding:0 12px;border:0;background:var(--a2);color:#170f08;font:inherit;letter-spacing:2px;text-shadow:none}
@@ -202,7 +206,7 @@ button:focus-visible,[tabindex]:focus-visible,input:focus-visible{outline:2px so
 </style>
 </head>
 <body>
-<div id="crt" aria-hidden="true"></div><div id="upd" role="status" class="vt" hidden><span></span><button type="button"></button></div><svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="crtF" color-interpolation-filters="sRGB"><feColorMatrix id="crtM" type="matrix" values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 1 0"/></filter></svg>
+<div id="crt" aria-hidden="true"></div><div id="upd" role="status" class="vt" hidden><span></span><button type="button"></button></div><div id="flx" aria-hidden="true"></div>
 <div id="app">
 <header id="top">
  <span id="led" class="blink" aria-hidden="true"></span>
@@ -251,7 +255,7 @@ button:focus-visible,[tabindex]:focus-visible,input:focus-visible{outline:2px so
  <div id="snd"><span class="vt lbl" data-t="sound"></span><button id="sndb" class="ob vt" type="button"></button></div>
  <div class="note vt" data-t="scalenote"></div>
  <div style="flex:1"></div>
- <div class="vt" style="font-size:13px;color:#5c3510;text-align:right">BUILD v10</div>
+ <div class="vt" style="font-size:13px;color:#5c3510;text-align:right">BUILD v11</div>
  <button id="ok" class="big" type="button" data-t="confirm"></button>
 </section>
 
@@ -443,14 +447,10 @@ $('#org').addEventListener('click',()=>{orgOpen=!orgOpen;orgSet(true)});
 /* ---------- CRT power-on flash ----------
  Over-exposes bright (red-heavy) pixels toward warm white and lets it decay like a phosphor.
  G/B are pulled toward R, so amber gets lighter without drifting to yellow/green; dark stays dark. */
-let crtRaf=null;
+// Safari ignores SVG filters on HTML, so: a 'screen' layer in warm white of the same hue (30°).
+// Screen only mixes toward that colour, so everything gets lighter without drifting toward yellow/green.
 function crtFlash(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
- const app=$('#app'),M=$('#crtM'),t0=performance.now(),D=480;cancelAnimationFrame(crtRaf);
- const f=now=>{const p=Math.min(1,(now-t0)/D),k=.85*Math.pow(1-p,1.6);
-  // pull G,B toward a warm-white ratio of R (1 : .86 : .72) -> lighter, same hue, never greener than amber
-  M.setAttribute('values',`1 0 0 0 0  ${k*.86} ${1-k} 0 0 0  ${k*.72} 0 ${1-k} 0 0  0 0 0 1 0`);
-  app.style.filter=p<1?'url(#crtF)':'';if(p<1)crtRaf=requestAnimationFrame(f)};
- crtRaf=requestAnimationFrame(f)}
+ const f=$('#flx');f.classList.remove('go');void f.offsetWidth;f.classList.add('go')}
 /* ---------- screens ---------- */
 let cur='home';
 function show(id){for(const s of ['home','cd','run','done','ov'])$('#'+s).hidden=s!==id;const pv=cur;cur=id;$('#gear').hidden=id!=='home';$('#lang').hidden=id==='run';$('#runctl').hidden=id!=='run';if(pv!==id)crtFlash();if(id==='home')homeLoop();if(typeof updShow==='function')updShow();if(id==='ov')ovLoop()}
