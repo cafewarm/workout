@@ -91,7 +91,7 @@ button:focus-visible,[tabindex]:focus-visible,input:focus-visible{outline:2px so
 #stats .v{font-size:26px;color:var(--a3);text-shadow:var(--glow)}
 #tap{text-align:center;font-size:16px;color:var(--d);letter-spacing:3px}
 /* settings */
-#sets{position:absolute;inset:0;z-index:20;background:var(--bg);padding:inherit;display:flex;flex-direction:column;gap:12px}
+#sets{position:absolute;inset:0;z-index:20;background:var(--bg);padding:inherit;display:flex;flex-direction:column;gap:10px;overflow:auto}
 #xs{width:38px;height:32px;font-size:20px}
 #len{display:flex;align-items:center;gap:14px}
 #tot{font-size:clamp(64px,22vw,96px);line-height:.85;color:var(--a3)}
@@ -113,8 +113,9 @@ button:focus-visible,[tabindex]:focus-visible,input:focus-visible{outline:2px so
 #mode button[aria-pressed=true]{background:var(--a2);color:#170f08}
 .note{font-size:16px;line-height:1.3;color:#a85e18;border-left:2px solid #6e3f12;padding-left:10px}
 #snd{display:flex;align-items:center;justify-content:space-between}
-#sndb{min-width:86px;height:34px;font-size:18px;letter-spacing:2px}
-#sndb[aria-pressed=true]{background:var(--a2);color:#170f08;border-color:var(--a2)}
+#sndb,.tg{min-width:86px;height:34px;font-size:18px;letter-spacing:2px;padding:0 10px}
+#sndb[aria-pressed=true],.tg[aria-pressed=true]{background:var(--a2);color:#170f08;border-color:var(--a2)}
+.srow{display:flex;align-items:center;justify-content:space-between;gap:10px}
 /* ring */
 .ring{position:relative;display:flex;align-items:center;justify-content:center;flex:none;width:var(--r);height:var(--r)}
 .ring svg{position:absolute;inset:0;width:100%;height:100%}
@@ -254,9 +255,11 @@ button:focus-visible,[tabindex]:focus-visible,input:focus-visible{outline:2px so
  <span class="vt lbl" data-t="strain"></span>
  <div id="faces" class="vt" role="group"></div>
  <div id="snd"><span class="vt lbl" data-t="sound"></span><button id="sndb" class="ob vt" type="button"></button></div>
+ <div class="srow"><span class="vt lbl" data-t="voice"></span><button id="vcb" class="ob vt tg" type="button"></button></div>
+ <div class="srow"><div style="display:flex;flex-direction:column;min-width:0"><span class="vt lbl" data-t="power"></span><span id="pwn" class="vt" style="font-size:13px;color:#a85e18;letter-spacing:1px"></span></div><button id="pwb" class="ob vt tg" type="button" style="flex:none"></button></div>
  <div class="note vt" data-t="scalenote"></div>
  <div style="flex:1"></div>
- <div class="vt" style="font-size:13px;color:#5c3510;text-align:right">BUILD v13</div>
+ <div class="vt" style="font-size:13px;color:#5c3510;text-align:right">BUILD v14</div>
  <button id="ok" class="big" type="button" data-t="confirm"></button>
 </section>
 
@@ -326,19 +329,19 @@ const LS={get(k,d){try{const v=localStorage.getItem('wk.'+k);return v==null?d:JS
 
 /* ---------- text ---------- */
 const T={
-en:{org:'BUREAU OF CORPOREAL MAINTENANCE',select:'SELECT PROTOCOL',cleared:'CLEARED',scan:'SUBJECT SCAN · TARGET ZONES',ant:'ANTERIOR',post:'POSTERIOR',duration:'DURATION',exercises:'EXERCISES',intensity:'INTENSITY',tapagain:'TAP AGAIN TO BEGIN',paused:'PAUSED',orgS:'B.C.M.',restS:'REST',newver:'NEW VERSION',reload:'RELOAD',approved:'APPROVED',record:'SESSIONS ON RECORD',msgs:['SPINAL INTEGRITY: RESTORED','POSTURE CLEARANCE: GRANTED','CORE STABILITY: ABOVE NOMINAL','NO COMPLAINTS FROM THE BACK OFFICE','MAINTENANCE INTERVAL RESET','SUBJECT STATUS: OPTIMAL'],mTotal:'TRAINING TIME',mEx:'EXERCISE TIME',idx:'EXERCISE INDEX',thenrest:'THEN REST',tapres:'TAP TO RESUME',begin:'BEGIN PROTOCOL',params:'SESSION PARAMETERS',length:'SESSION LENGTH',strain:'STRAIN INDEX',sound:'SOUND',on:'ON',off:'OFF',scalenote:'EXERCISE AND REST DURATIONS SCALE WITH SESSION LENGTH. SEQUENCE REMAINS UNCHANGED.',confirm:'CONFIRM',standby:'STAND BY',abort:'ABORT',first:'FIRST',remaining:'SEC REMAINING',current:'CURRENT EXERCISE',rest:'REST',restT:'REST',next:'NEXT',total:'TOTAL',left:'LEFT',pause:'PAUSE',resume:'RESUME',dir:'REVERSE DIRECTION',complete:'PROTOCOL COMPLETE',return:'RETURN',abortq:'TAP × AGAIN TO ABORT',protocol:'PROTOCOL',ready:'READY',pending:'PENDING',ex:'EXERCISE',settings:'Session settings',prev:'Previous',skip:'Skip',close:'Close',L:'LEFT',R:'RIGHT',min:'MIN',done:'COMPLETED',
+en:{org:'BUREAU OF CORPOREAL MAINTENANCE',select:'SELECT PROTOCOL',cleared:'CLEARED',scan:'SUBJECT SCAN · TARGET ZONES',ant:'ANTERIOR',post:'POSTERIOR',duration:'DURATION',exercises:'EXERCISES',intensity:'INTENSITY',tapagain:'TAP AGAIN TO BEGIN',paused:'PAUSED',voice:'VOICE',power:'POWER SUPPLY',pwOn:'LOOSE CONTACT',pwOff:'STABILIZED',pwOnN:'CONTRACTOR: LOWEST BIDDER',pwOffN:'REQUISITION PW-7 APPROVED',nextV:'Next',firstV:'First',goV:'Go',dirV:'Reverse direction',doneV:'Protocol complete. Well done.',orgS:'B.C.M.',restS:'REST',newver:'NEW VERSION',reload:'RELOAD',approved:'APPROVED',record:'SESSIONS ON RECORD',msgs:['SPINAL INTEGRITY: RESTORED','POSTURE CLEARANCE: GRANTED','CORE STABILITY: ABOVE NOMINAL','NO COMPLAINTS FROM THE BACK OFFICE','MAINTENANCE INTERVAL RESET','SUBJECT STATUS: OPTIMAL'],mTotal:'TRAINING TIME',mEx:'EXERCISE TIME',idx:'EXERCISE INDEX',thenrest:'THEN REST',tapres:'TAP TO RESUME',begin:'BEGIN PROTOCOL',params:'SESSION PARAMETERS',length:'SESSION LENGTH',strain:'STRAIN INDEX',sound:'SOUND',on:'ON',off:'OFF',scalenote:'EXERCISE AND REST DURATIONS SCALE WITH SESSION LENGTH. SEQUENCE REMAINS UNCHANGED.',confirm:'CONFIRM',standby:'STAND BY',abort:'ABORT',first:'FIRST',remaining:'SEC REMAINING',current:'CURRENT EXERCISE',rest:'REST',restT:'REST',next:'NEXT',total:'TOTAL',left:'LEFT',pause:'PAUSE',resume:'RESUME',dir:'REVERSE DIRECTION',complete:'PROTOCOL COMPLETE',return:'RETURN',abortq:'TAP × AGAIN TO ABORT',protocol:'PROTOCOL',ready:'READY',pending:'PENDING',ex:'EXERCISE',settings:'Session settings',prev:'Previous',skip:'Skip',close:'Close',L:'LEFT',R:'RIGHT',min:'MIN',done:'COMPLETED',
  faces:['IDLE','LIGHT','STANDARD','DEMANDING','SEVERE','TERMINAL'],
  prot:['LOWER BACK','NECK & SHOULDERS','CORE','HIPS','UPPER BACK','FULL BODY'],
  legend:['ERECTOR SPINAE','GLUTES','ABDOMINALS · OBLIQUES'],
  n:{bridge:'SINGLE-LEG BRIDGE',side:'SIDE PLANK LIFT',bird:'BIRD DOG',plank:'PLANK',circle:'UPPER CIRCLE CRUNCH',rev:'REVERSE CRUNCH',toe:'TABLETOP TOE TAPS',swim:'SWIMMER'},
  c:{bridge:'HEEL DOWN · HIPS UP · HOLD',side:'HIPS DOWN · LIFT · BODY IN LINE',bird:'OPPOSITE ARM + LEG · BACK FLAT',plank:'BELLY TIGHT · NO SAGGING · BREATHE',circle:'SMALL CIRCLES · SWITCH AT HALF',rev:'FROM TABLETOP · LIFT TAILBONE',toe:'LOWER ONE FOOT · TAP · ALTERNATE',swim:'ARMS + LEGS UP · FLUTTER'},alt:'ALTERNATING'},
-de:{org:'AMT FÜR KÖRPERLICHE INSTANDHALTUNG',select:'PROTOKOLL WÄHLEN',cleared:'FREIGEGEBEN',scan:'KÖRPERSCAN · ZIELZONEN',ant:'VORNE',post:'HINTEN',duration:'DAUER',exercises:'ÜBUNGEN',intensity:'INTENSITÄT',tapagain:'NOCHMAL TIPPEN ZUM START',paused:'PAUSIERT',orgS:'A.K.I.',restS:'PAUSE',newver:'NEUE VERSION',reload:'NEU LADEN',approved:'GENEHMIGT',record:'SITZUNGEN IM REGISTER',msgs:['WIRBELSÄULE: INSTAND GESETZT','HALTUNGSFREIGABE: ERTEILT','RUMPFSTABILITÄT: ÜBER SOLL','KEINE BESCHWERDEN AUS DEM RÜCKEN-BÜRO','WARTUNGSINTERVALL ZURÜCKGESETZT','SUBJEKTSTATUS: OPTIMAL'],mTotal:'TRAININGSZEIT',mEx:'ÜBUNGSZEIT',idx:'ÜBUNGSÜBERSICHT',thenrest:'DANACH ERHOLUNG',tapres:'TIPPEN ZUM FORTSETZEN',begin:'PROTOKOLL STARTEN',params:'SITZUNGSPARAMETER',length:'TRAININGSDAUER',strain:'BELASTUNGSINDEX',sound:'TON',on:'EIN',off:'AUS',scalenote:'ÜBUNGS- UND PAUSENZEITEN SKALIEREN MIT DER TRAININGSDAUER. DER ABLAUF BLEIBT GLEICH.',confirm:'BESTÄTIGEN',standby:'BEREITHALTEN',abort:'ABBRECHEN',first:'ZUERST',remaining:'SEK ÜBRIG',current:'AKTUELLE ÜBUNG',rest:'ERHOLUNG',restT:'ERHOLUNG',next:'NÄCHSTE',total:'GESAMT',left:'ÜBRIG',pause:'PAUSE',resume:'WEITER',dir:'RICHTUNG WECHSELN',complete:'PROTOKOLL ABGESCHLOSSEN',return:'ZURÜCK',abortq:'× NOCHMAL ZUM ABBRECHEN',protocol:'PROTOKOLL',ready:'BEREIT',pending:'AUSSTEHEND',ex:'ÜBUNG',settings:'Einstellungen',prev:'Zurück',skip:'Überspringen',close:'Schließen',L:'LINKS',R:'RECHTS',min:'MIN',done:'ERLEDIGT',
+de:{org:'AMT FÜR KÖRPERLICHE INSTANDHALTUNG',select:'PROTOKOLL WÄHLEN',cleared:'FREIGEGEBEN',scan:'KÖRPERSCAN · ZIELZONEN',ant:'VORNE',post:'HINTEN',duration:'DAUER',exercises:'ÜBUNGEN',intensity:'INTENSITÄT',tapagain:'NOCHMAL TIPPEN ZUM START',paused:'PAUSIERT',voice:'STIMME',power:'STROMVERSORGUNG',pwOn:'WACKELKONTAKT',pwOff:'STABILISIERT',pwOnN:'AUFTRAGNEHMER: BILLIGSTER ANBIETER',pwOffN:'ANTRAG PW-7 GENEHMIGT',nextV:'Als Nächstes',firstV:'Zuerst',goV:'Los',dirV:'Richtung wechseln',doneV:'Protokoll abgeschlossen. Gut gemacht.',orgS:'A.K.I.',restS:'PAUSE',newver:'NEUE VERSION',reload:'NEU LADEN',approved:'GENEHMIGT',record:'SITZUNGEN IM REGISTER',msgs:['WIRBELSÄULE: INSTAND GESETZT','HALTUNGSFREIGABE: ERTEILT','RUMPFSTABILITÄT: ÜBER SOLL','KEINE BESCHWERDEN AUS DEM RÜCKEN-BÜRO','WARTUNGSINTERVALL ZURÜCKGESETZT','SUBJEKTSTATUS: OPTIMAL'],mTotal:'TRAININGSZEIT',mEx:'ÜBUNGSZEIT',idx:'ÜBUNGSÜBERSICHT',thenrest:'DANACH ERHOLUNG',tapres:'TIPPEN ZUM FORTSETZEN',begin:'PROTOKOLL STARTEN',params:'SITZUNGSPARAMETER',length:'TRAININGSDAUER',strain:'BELASTUNGSINDEX',sound:'TON',on:'EIN',off:'AUS',scalenote:'ÜBUNGS- UND PAUSENZEITEN SKALIEREN MIT DER TRAININGSDAUER. DER ABLAUF BLEIBT GLEICH.',confirm:'BESTÄTIGEN',standby:'BEREITHALTEN',abort:'ABBRECHEN',first:'ZUERST',remaining:'SEK ÜBRIG',current:'AKTUELLE ÜBUNG',rest:'ERHOLUNG',restT:'ERHOLUNG',next:'NÄCHSTE',total:'GESAMT',left:'ÜBRIG',pause:'PAUSE',resume:'WEITER',dir:'RICHTUNG WECHSELN',complete:'PROTOKOLL ABGESCHLOSSEN',return:'ZURÜCK',abortq:'× NOCHMAL ZUM ABBRECHEN',protocol:'PROTOKOLL',ready:'BEREIT',pending:'AUSSTEHEND',ex:'ÜBUNG',settings:'Einstellungen',prev:'Zurück',skip:'Überspringen',close:'Schließen',L:'LINKS',R:'RECHTS',min:'MIN',done:'ERLEDIGT',
  faces:['GEMÜTLICH','LEICHT','STANDARD','FORDERND','HEFTIG','TERMINAL'],
  prot:['UNTERER RÜCKEN','NACKEN & SCHULTERN','RUMPF','HÜFTE','OBERER RÜCKEN','GANZKÖRPER'],
  legend:['RÜCKENSTRECKER','GESÄSS','BAUCH · SEITLICHE BAUCHMUSKELN'],
  n:{bridge:'EINBEINIGE BRÜCKE',side:'SEITSTÜTZ MIT HÜFTHEBEN',bird:'BIRD DOG',plank:'UNTERARMSTÜTZ',circle:'KREIS-CRUNCH',rev:'REVERSE CRUNCH',toe:'TOE TAPS AUS TISCHPOSITION',swim:'SCHWIMMER'},
  c:{bridge:'FERSE DRÜCKT · HÜFTE HOCH · HALTEN',side:'HÜFTE SENKEN · HEBEN · KÖRPER IN LINIE',bird:'ARM + GEGENBEIN · RÜCKEN GERADE',plank:'BAUCH FEST · NICHT DURCHHÄNGEN · ATMEN',circle:'KLEINE KREISE · WECHSEL ZUR HALBZEIT',rev:'AUS TISCHPOSITION · STEISS ANHEBEN',toe:'EINEN FUSS SENKEN · TIPPEN · WECHSELN',swim:'ARME + BEINE HOCH · PADDELN'},alt:'IM WECHSEL'},
-sv:{org:'VERKET FÖR KROPPSLIGT UNDERHÅLL',select:'VÄLJ PROTOKOLL',cleared:'GODKÄNDA',scan:'KROPPSSKANNING · MÅLZONER',ant:'FRAMSIDA',post:'BAKSIDA',duration:'LÄNGD',exercises:'ÖVNINGAR',intensity:'INTENSITET',tapagain:'TRYCK IGEN FÖR ATT STARTA',paused:'PAUSAT',orgS:'V.K.U.',restS:'VILA',newver:'NY VERSION',reload:'LADDA OM',approved:'GODKÄNT',record:'PASS I REGISTRET',msgs:['RYGGRADEN: ÅTERSTÄLLD','HÅLLNINGSTILLSTÅND: BEVILJAT','BÅLSTABILITET: ÖVER NORM','INGA KLAGOMÅL FRÅN RYGGKONTORET','UNDERHÅLLSINTERVALL NOLLSTÄLLT','SUBJEKTSTATUS: OPTIMAL'],mTotal:'PASSTID',mEx:'ÖVNINGSTID',idx:'ÖVNINGSÖVERSIKT',thenrest:'SEDAN VILA',tapres:'TRYCK FÖR ATT FORTSÄTTA',begin:'STARTA PROTOKOLL',params:'PASSPARAMETRAR',length:'PASSLÄNGD',strain:'BELASTNINGSINDEX',sound:'LJUD',on:'PÅ',off:'AV',scalenote:'ÖVNINGS- OCH VILOTIDER SKALAS MED PASSLÄNGDEN. ORDNINGEN ÄR DENSAMMA.',confirm:'BEKRÄFTA',standby:'STÅ REDO',abort:'AVBRYT',first:'FÖRST',remaining:'SEK KVAR',current:'AKTUELL ÖVNING',rest:'VILA',restT:'VILA',next:'NÄSTA',total:'TOTALT',left:'KVAR',pause:'PAUS',resume:'FORTSÄTT',dir:'BYT RIKTNING',complete:'PROTOKOLL SLUTFÖRT',return:'TILLBAKA',abortq:'TRYCK × IGEN FÖR ATT AVBRYTA',protocol:'PROTOKOLL',ready:'REDO',pending:'VÄNTAR',ex:'ÖVNING',settings:'Inställningar',prev:'Föregående',skip:'Hoppa över',close:'Stäng',L:'VÄNSTER',R:'HÖGER',min:'MIN',done:'KLART',
+sv:{org:'VERKET FÖR KROPPSLIGT UNDERHÅLL',select:'VÄLJ PROTOKOLL',cleared:'GODKÄNDA',scan:'KROPPSSKANNING · MÅLZONER',ant:'FRAMSIDA',post:'BAKSIDA',duration:'LÄNGD',exercises:'ÖVNINGAR',intensity:'INTENSITET',tapagain:'TRYCK IGEN FÖR ATT STARTA',paused:'PAUSAT',voice:'RÖST',power:'STRÖMFÖRSÖRJNING',pwOn:'GLAPPKONTAKT',pwOff:'STABILISERAD',pwOnN:'LEVERANTÖR: LÄGSTBJUDANDE',pwOffN:'BLANKETT PW-7 GODKÄND',nextV:'Nästa',firstV:'Först',goV:'Kör',dirV:'Byt riktning',doneV:'Protokollet är klart. Bra jobbat.',orgS:'V.K.U.',restS:'VILA',newver:'NY VERSION',reload:'LADDA OM',approved:'GODKÄNT',record:'PASS I REGISTRET',msgs:['RYGGRADEN: ÅTERSTÄLLD','HÅLLNINGSTILLSTÅND: BEVILJAT','BÅLSTABILITET: ÖVER NORM','INGA KLAGOMÅL FRÅN RYGGKONTORET','UNDERHÅLLSINTERVALL NOLLSTÄLLT','SUBJEKTSTATUS: OPTIMAL'],mTotal:'PASSTID',mEx:'ÖVNINGSTID',idx:'ÖVNINGSÖVERSIKT',thenrest:'SEDAN VILA',tapres:'TRYCK FÖR ATT FORTSÄTTA',begin:'STARTA PROTOKOLL',params:'PASSPARAMETRAR',length:'PASSLÄNGD',strain:'BELASTNINGSINDEX',sound:'LJUD',on:'PÅ',off:'AV',scalenote:'ÖVNINGS- OCH VILOTIDER SKALAS MED PASSLÄNGDEN. ORDNINGEN ÄR DENSAMMA.',confirm:'BEKRÄFTA',standby:'STÅ REDO',abort:'AVBRYT',first:'FÖRST',remaining:'SEK KVAR',current:'AKTUELL ÖVNING',rest:'VILA',restT:'VILA',next:'NÄSTA',total:'TOTALT',left:'KVAR',pause:'PAUS',resume:'FORTSÄTT',dir:'BYT RIKTNING',complete:'PROTOKOLL SLUTFÖRT',return:'TILLBAKA',abortq:'TRYCK × IGEN FÖR ATT AVBRYTA',protocol:'PROTOKOLL',ready:'REDO',pending:'VÄNTAR',ex:'ÖVNING',settings:'Inställningar',prev:'Föregående',skip:'Hoppa över',close:'Stäng',L:'VÄNSTER',R:'HÖGER',min:'MIN',done:'KLART',
  faces:['VILSAMT','LÄTT','STANDARD','KRÄVANDE','HÅRT','TERMINAL'],
  prot:['LÄNDRYGG','NACKE & AXLAR','BÅL','HÖFTER','ÖVRE RYGG','HELKROPP'],
  legend:['RYGGSTRÄCKARE','SÄTESMUSKLER','MAGE · SNEDA BUKMUSKLER'],
@@ -350,7 +353,7 @@ const EX=[{a:'bridge',s:'L'},{a:'bridge',s:'R'},{a:'side',s:'L'},{a:'side',s:'R'
 const BASE_EX=40,BASE_REST=20,BASE_TOTAL=EX.length*BASE_EX+(EX.length-1)*BASE_REST; // 580 s
 
 let lang=LS.get('lang',null)||((navigator.language||'en').slice(0,2)==='de'?'de':(navigator.language||'').slice(0,2)==='sv'?'sv':'en');
-let exSec=LS.get('ex',40), mode=LS.get('mode','total'), sound=LS.get('snd',true);
+let voiceOn=LS.get('voice',true),flk=LS.get('flk',true),exSec=LS.get('ex',40), mode=LS.get('mode','total'), sound=LS.get('snd',true);
 const EXMIN=15,EXMAX=120,STEPS=20;
 const t=k=>T[lang][k];
 const exName=e=>T[lang].n[e.a]+(e.s?' · '+T[lang][e.s]:'')+(e.alt?' · '+T[lang].alt:'');
@@ -432,6 +435,18 @@ function tone(f,d,when=0,type='square',v=.07){if(!sound||!ac)return;const t0=ac.
 const SND={tick:()=>tone(660,.11),go:()=>{tone(990,.35)},rest:()=>{tone(523,.18);tone(392,.3,.2)},half:()=>{tone(784,.12);tone(1175,.12,.14);tone(784,.12,.28);tone(1175,.2,.42)},end:()=>{[523,659,784,1047].forEach((f,i)=>tone(f,.18,i*.16));tone(1047,.5,.64,'triangle',.08)}};
 const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
 
+/* ---------- voice ---------- */
+const NOVELTY=/albert|bad news|bahh|bells|boing|bubbles|cellos|good news|jester|organ|superstar|trinoids|whisper|wobble|zarvox|eddy|flo|grandma|grandpa|reed|rocko|sandy|shelley/i;
+const LANGTAG={en:'en',de:'de',sv:'sv'};
+function pickVoice(){const vs=(window.speechSynthesis&&speechSynthesis.getVoices())||[],l=LANGTAG[lang];
+ const c=vs.filter(v=>v.lang.toLowerCase().startsWith(l)&&!NOVELTY.test(v.name));
+ const score=v=>(/premium|enhanced|neural|natural/i.test(v.name)?4:0)+(/google|siri/i.test(v.name)?2:0)+(v.localService?1:0)+(lang==='en'&&/en-(us|gb)/i.test(v.lang)?1:0);
+ return c.sort((a,b)=>score(b)-score(a))[0]||null}
+const tidy=x=>x.replace(/ · /g,', ').toLowerCase().replace(/(^|[\s,(])(\p{L})/gu,(m,a,b)=>a+b.toUpperCase());
+function speak(txt,rate){if(!voiceOn||!window.speechSynthesis)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(txt);const v=pickVoice();if(v){u.voice=v;u.lang=v.lang}else u.lang={en:'en-US',de:'de-DE',sv:'sv-SE'}[lang];u.rate=rate||1.02;speechSynthesis.speak(u)}catch(e){}}
+function hush(){try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}}
+function unlockVoice(){try{if(window.speechSynthesis){const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}}catch(e){}}
+if(window.speechSynthesis)speechSynthesis.onvoiceschanged=()=>{};
 /* ---------- wake lock ---------- */
 let wl=null;async function wake(on){try{if(on&&'wakeLock'in navigator){wl=await navigator.wakeLock.request('screen')}else if(!on&&wl){await wl.release();wl=null}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&cur==='run')wake(true)});
@@ -453,9 +468,20 @@ let crtAlt=false;
 function crtFlash(){const a=$('#app');crtAlt=!crtAlt;a.classList.toggle('pa',crtAlt);a.classList.toggle('pb',!crtAlt)}
 // same over-exposure on a single element (restarts by alternating two identical animations)
 function oxFlash(el){const x=!el.classList.contains('fa');el.classList.toggle('fa',x);el.classList.toggle('fb',!x)}
+/* ---------- unstable power supply ---------- */
+const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+function flicker(force){const a=$('#app');if((!flk&&!force)||reduced()||document.hidden)return;
+ const n=1+Math.floor(Math.random()*3);let k=0;
+ const pulse=()=>{if(k++>=n){a.style.filter='';a.style.transform='';return}
+  const up=Math.random()<.55,amt=.05+Math.random()*.17,b=up?1+amt:1-amt*1.4;
+  a.style.filter=`brightness(${b.toFixed(3)})`+(up&&amt>.12?' hue-rotate(-4deg)':'');
+  setTimeout(()=>{a.style.filter='';setTimeout(pulse,25+Math.random()*70)},35+Math.random()*90)};
+ if(Math.random()<.14){const dx=(Math.random()<.5?-1:1)*(1+Math.round(Math.random()));a.style.transform=`translateX(${dx}px) skewX(${(dx*.4).toFixed(1)}deg)`;setTimeout(()=>a.style.transform='',50+Math.random()*60)}
+ pulse()}
+(function flickLoop(){setTimeout(()=>{flicker();flickLoop()},1800+Math.random()*7500)})();
 /* ---------- screens ---------- */
 let cur='home';
-function show(id){for(const s of ['home','cd','run','done','ov'])$('#'+s).hidden=s!==id;const pv=cur;cur=id;if(pv!==id)crtFlash();$('#gear').hidden=id!=='home';$('#lang').hidden=id==='run';$('#runctl').hidden=id!=='run';if(id==='home')homeLoop();if(typeof updShow==='function')updShow();if(id==='ov')ovLoop()}
+function show(id,quiet){for(const s of ['home','cd','run','done','ov'])$('#'+s).hidden=s!==id;const pv=cur;cur=id;if(pv!==id&&!quiet)crtFlash();$('#gear').hidden=id!=='home';$('#lang').hidden=id==='run';$('#runctl').hidden=id!=='run';if(id==='home')homeLoop();if(typeof updShow==='function')updShow();if(id==='ov')ovLoop()}
 
 /* ---------- render text ---------- */
 function renderLang(){
@@ -491,6 +517,8 @@ function renderLen(fromSlider){
  r.setAttribute('aria-label',mode==='total'?t('mTotal'):t('mEx'));
  r.setAttribute('aria-valuetext',(mode==='total'?fmt(tot):fmt(d.ex))+' · '+T[lang].faces[l]);
  $('#sndb').textContent=sound?t('on'):t('off');$('#sndb').setAttribute('aria-pressed',sound);
+ $('#vcb').textContent=voiceOn?t('on'):t('off');$('#vcb').setAttribute('aria-pressed',voiceOn);
+ $('#pwb').textContent=flk?'⚡ '+t('pwOn'):t('pwOff');$('#pwb').setAttribute('aria-pressed',flk);$('#pwn').textContent=flk?t('pwOnN'):t('pwOffN');
 }
 $$('#mode button').forEach(b=>b.onclick=()=>{mode=b.dataset.m;LS.set('mode',mode);renderLen()});
 $('#faces').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const L=+b.dataset.f;exSec=20*(L+1);LS.set('ex',exSec);renderLen();tone(330+L*90,.07)});
@@ -500,7 +528,7 @@ $('#plist').addEventListener('click',e=>{const b=e.target.closest('button');if(!
 $('#begin').onclick=start;
 $$('#lang button').forEach(b=>b.onclick=()=>{lang=b.dataset.l;LS.set('lang',lang);renderLang()});
 let lastFocus=null;
-$('#gear').onclick=()=>{lastFocus=document.activeElement;$('#sets').hidden=false;crtFlash();$('#rng').focus()};
+$('#gear').onclick=()=>{lastFocus=document.activeElement;$('#sets').hidden=false;$('#rng').focus()};
 function closeSets(){$('#sets').hidden=true;LS.set('ex',exSec);(lastFocus||$('#gear')).focus()}
 $('#xs').onclick=closeSets;$('#ok').onclick=closeSets;
 $('#face').addEventListener('click',()=>{tone(220,.05);crtFlash()});
@@ -509,24 +537,27 @@ $('#rng').oninput=e=>{const v=+e.target.value;exSec=mode==='total'?Math.max(EXMI
  // invert total->ex exactly by search
  if(mode==='total'){let best=EXMIN;for(let x=EXMIN;x<=EXMAX;x++)if(Math.abs(totOf(x)-v*60)<Math.abs(totOf(best)-v*60))best=x;exSec=best}
  LS.set('ex',exSec);renderLen(true)};
+$('#vcb').onclick=()=>{voiceOn=!voiceOn;LS.set('voice',voiceOn);renderLen();if(voiceOn){unlockVoice();speak(t('voice').toLowerCase())}else hush()};
+$('#pwb').onclick=()=>{flk=!flk;LS.set('flk',flk);renderLen();
+ if(flk){tone(1800,.03);tone(900,.04,.05);tone(2200,.02,.11);flicker(true);setTimeout(()=>flicker(true),180)}else{tone(110,.25,0,'sawtooth',.06);tone(55,.35,.05,'sine',.08)}};
 $('#sndb').onclick=()=>{sound=!sound;LS.set('snd',sound);unlock();renderLen();if(sound)SND.go()};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#sets').hidden)closeSets();if(e.key===' '&&cur==='run'&&e.target.tagName!=='BUTTON'){e.preventDefault();togglePause()}});
 
 /* ---------- countdown ---------- */
 let cdTimer=null;
 function start(){
- unlock();show('cd');
+ unlock();unlockVoice();show('cd');setTimeout(()=>speak(t('firstV')+': '+tidy(exName(EX[0]))),250);
  $('#cdP').textContent=t('protocol')+': '+T[lang].prot[sel];
  $('#cdF').innerHTML=`${t('first')}: ${exName(EX[0])} · ${fmt(durs().ex)}<br>${Math.round(totalSec()/60)} ${t('min')} · ${EX.length} ${t('exercises')}`;
  const t0=performance.now();let last=4;
  cancelAnimationFrame(cdTimer);
  const step=()=>{const el=(performance.now()-t0)/1000,rem=3-el;
   if(rem<=0){begin();return}
-  const n=Math.ceil(rem);if(n!==last){last=n;$('#cdn').textContent=n;SND.tick();buzz(30)}
+  const n=Math.ceil(rem);if(n!==last){last=n;$('#cdn').textContent=n;if(voiceOn&&n<3)speak(String(n),1.1);else if(!voiceOn)SND.tick();buzz(30)}
   $('#cdArc').setAttribute('stroke-dasharray',`${rem/3*100} 100`);cdTimer=requestAnimationFrame(step)};
  step();
 }
-$('#abort').onclick=()=>{cancelAnimationFrame(cdTimer);show('home')};
+$('#abort').onclick=()=>{cancelAnimationFrame(cdTimer);hush();show('home',true)};
 
 /* ---------- run engine ---------- */
 let steps=[],si=0,el=0,paused=false,lastT=0,raf=null,beeped={},halfDone=false,demoT=0,abortArm=0;
@@ -535,7 +566,7 @@ function begin(){build();si=0;el=0;paused=false;demoT=0;enter(true);show('run');
 function enter(first){
  beeped={};halfDone=false;const s=steps[si];
  $('#run').classList.toggle('rest',s.ty==='rest');
- if(!first){if(s.ty==='ex'){SND.go();buzz(120)}else{SND.rest();buzz([60,60,60])}}else{SND.go();buzz(120)}
+ if(!first){if(s.ty==='ex'){SND.go();buzz(120)}else{SND.rest();buzz([60,60,60]);setTimeout(()=>{if(steps[si]===s)speak(t('nextV')+': '+tidy(exName(s.e)))},450)}}else{SND.go();buzz(120)}
  paint(true);
 }
 function seqSvg(){
@@ -575,9 +606,9 @@ function loop(now){
  let s=steps[si];
  while(s&&el>=s.d){el-=s.d;si++;s=steps[si];if(!s){finish();return}enter()}
  const rem=s.d-el;
- for(const n of [3,2,1])if(rem<=n&&rem>n-1&&!beeped[n]){beeped[n]=1;SND.tick()}
+ for(const n of [3,2,1])if(rem<=n&&rem>n-1&&!beeped[n]){beeped[n]=1;if(voiceOn)speak(String(n),1.1);else SND.tick()}
  let dir=1;
- if(s.e.half&&s.ty==='ex'){if(el>=s.d/2){dir=-1;if(!halfDone){halfDone=true;SND.half();buzz([80,60,80]);flash(t('dir'))}}}
+ if(s.e.half&&s.ty==='ex'){if(el>=s.d/2){dir=-1;if(!halfDone){halfDone=true;SND.half();buzz([80,60,80]);flash(t('dir'));setTimeout(()=>speak(t('dirV')),500)}}}
  if(s.e.a==='circle')els.orbt.textContent=dir>0?'↻':'↺';
  const an=A[s.e.a];drawFig(pose(s.e.a,(demoT%an.per)/an.per,dir),s.e.s==='R');
  paint(false);
@@ -591,10 +622,10 @@ $('#run').addEventListener('click',e=>{if(e.target.closest('button'))return;togg
 $('#pz').addEventListener('click',togglePause);
 $('#skip').onclick=()=>{si++;el=0;if(si>=steps.length){finish();return}enter()};
 $('#prev').onclick=()=>{if(el>2||si===0){el=0}else{si--;el=0}enter()};
-$('#xr').onclick=()=>{const n=Date.now();if(n-abortArm<2500){stopRun();show('home');return}abortArm=n;flash(t('abortq'))};
+$('#xr').onclick=()=>{const n=Date.now();if(n-abortArm<2500){stopRun();hush();show('home',true);return}abortArm=n;flash(t('abortq'))};
 function stopRun(){cancelAnimationFrame(raf);wake(false);paused=false;setPZ()}
 let dF=null,dRaf=null,typeT=null,msgT=null;
-function finish(){stopRun();SND.end();buzz([100,80,100,80,200]);
+function finish(){stopRun();SND.end();setTimeout(()=>speak(t('doneV')),900);buzz([100,80,100,80,200]);
  const n=LS.get('n',0)+1;LS.set('n',n);show('done');
  $('#dP').textContent=t('protocol')+': '+T[lang].prot[sel];$('#dNo').textContent='#'+String(n).padStart(3,'0');
  const st=$('#stamp');st.textContent=t('approved');st.classList.remove('hit');
