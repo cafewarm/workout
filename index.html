@@ -119,6 +119,12 @@ button:focus-visible,[tabindex]:focus-visible,input:focus-visible{outline:2px so
 #cue{position:absolute;bottom:5px;left:10px;right:10px;font-size:15px;color:var(--d);text-align:center}
 #flash{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);padding:6px 10px;text-align:center;font-size:26px;color:#170f08;background:rgba(255,166,46,.92);letter-spacing:3px;opacity:0;pointer-events:none;transition:opacity .25s}
 #flash.show{opacity:1}
+#pz{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:rgba(20,12,6,.72);color:var(--a3);pointer-events:none;opacity:0;transition:opacity .2s}
+#pz.show{opacity:1;pointer-events:auto;cursor:pointer}
+#pz svg{filter:drop-shadow(0 0 10px rgba(255,150,30,.8))}
+#pz span{font-size:30px;letter-spacing:6px;text-shadow:var(--glow)}
+#pz small{font-size:17px;letter-spacing:3px;color:var(--d)}
+#run{cursor:pointer}
 #seqsvg{display:block;width:100%;height:24px}
 #ctrl{display:flex;gap:10px;flex:none}
 #ctrl .ob{width:60px;height:54px}
@@ -236,6 +242,7 @@ button:focus-visible,[tabindex]:focus-visible,input:focus-visible{outline:2px so
  </div>
 </section>
 
+<div id="pz" aria-hidden="true"><svg width="110" height="110" viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="4" width="5" height="16"/><rect x="14" y="4" width="5" height="16"/></svg><span class="vt" id="pzT"></span><small class="vt" id="pzS"></small></div>
 <section id="done" class="scr" hidden>
  <span class="vt" style="font-size:18px;letter-spacing:3px;color:var(--d)" id="dP"></span>
  <h2 class="vt glow" data-t="complete"></h2>
@@ -252,19 +259,19 @@ const LS={get(k,d){try{const v=localStorage.getItem('wk.'+k);return v==null?d:JS
 
 /* ---------- text ---------- */
 const T={
-en:{org:'BUREAU OF CORPOREAL MAINTENANCE',select:'SELECT PROTOCOL',cleared:'CLEARED',scan:'SUBJECT SCAN · TARGET ZONES',ant:'ANTERIOR',post:'POSTERIOR',duration:'DURATION',exercises:'EXERCISES',intensity:'INTENSITY',tapagain:'TAP AGAIN TO BEGIN',begin:'BEGIN PROTOCOL',params:'SESSION PARAMETERS',length:'SESSION LENGTH',strain:'STRAIN INDEX',sound:'SOUND',on:'ON',off:'OFF',scalenote:'EXERCISE AND REST DURATIONS SCALE WITH SESSION LENGTH. SEQUENCE REMAINS UNCHANGED.',confirm:'CONFIRM',standby:'STAND BY',abort:'ABORT',first:'FIRST',remaining:'SEC REMAINING',current:'CURRENT EXERCISE',rest:'REST',restT:'REST',next:'NEXT',total:'TOTAL',left:'LEFT',pause:'PAUSE',resume:'RESUME',dir:'REVERSE DIRECTION',complete:'PROTOCOL COMPLETE',return:'RETURN',abortq:'TAP × AGAIN TO ABORT',protocol:'PROTOCOL',ready:'READY',pending:'PENDING',ex:'EXERCISE',settings:'Session settings',prev:'Previous',skip:'Skip',close:'Close',L:'LEFT',R:'RIGHT',min:'MIN',done:'COMPLETED',
+en:{org:'BUREAU OF CORPOREAL MAINTENANCE',select:'SELECT PROTOCOL',cleared:'CLEARED',scan:'SUBJECT SCAN · TARGET ZONES',ant:'ANTERIOR',post:'POSTERIOR',duration:'DURATION',exercises:'EXERCISES',intensity:'INTENSITY',tapagain:'TAP AGAIN TO BEGIN',paused:'PAUSED',tapres:'TAP TO RESUME',begin:'BEGIN PROTOCOL',params:'SESSION PARAMETERS',length:'SESSION LENGTH',strain:'STRAIN INDEX',sound:'SOUND',on:'ON',off:'OFF',scalenote:'EXERCISE AND REST DURATIONS SCALE WITH SESSION LENGTH. SEQUENCE REMAINS UNCHANGED.',confirm:'CONFIRM',standby:'STAND BY',abort:'ABORT',first:'FIRST',remaining:'SEC REMAINING',current:'CURRENT EXERCISE',rest:'REST',restT:'REST',next:'NEXT',total:'TOTAL',left:'LEFT',pause:'PAUSE',resume:'RESUME',dir:'REVERSE DIRECTION',complete:'PROTOCOL COMPLETE',return:'RETURN',abortq:'TAP × AGAIN TO ABORT',protocol:'PROTOCOL',ready:'READY',pending:'PENDING',ex:'EXERCISE',settings:'Session settings',prev:'Previous',skip:'Skip',close:'Close',L:'LEFT',R:'RIGHT',min:'MIN',done:'COMPLETED',
  faces:['IDLE','LIGHT','STANDARD','DEMANDING','SEVERE','TERMINAL'],
  prot:['LOWER BACK','NECK & SHOULDERS','CORE','HIPS','UPPER BACK','FULL BODY'],
  legend:['ERECTOR SPINAE','GLUTES','ABDOMINALS · OBLIQUES'],
  n:{bridge:'SINGLE-LEG BRIDGE',side:'SIDE PLANK LIFT',bird:'BIRD DOG',plank:'PLANK',circle:'UPPER CIRCLE CRUNCH',rev:'REVERSE CRUNCH',toe:'TABLETOP TOE TAPS',swim:'SWIMMER'},
  c:{bridge:'HEEL DOWN · HIPS UP · HOLD',side:'HIPS DOWN · LIFT · BODY IN LINE',bird:'OPPOSITE ARM + LEG · BACK FLAT',plank:'BELLY TIGHT · NO SAGGING · BREATHE',circle:'SMALL CIRCLES · SWITCH AT HALF',rev:'FROM TABLETOP · LIFT TAILBONE',toe:'LOWER ONE FOOT · TAP · ALTERNATE',swim:'ARMS + LEGS UP · FLUTTER'},alt:'ALTERNATING'},
-de:{org:'AMT FÜR KÖRPERLICHE INSTANDHALTUNG',select:'PROTOKOLL WÄHLEN',cleared:'FREIGEGEBEN',scan:'KÖRPERSCAN · ZIELZONEN',ant:'VORNE',post:'HINTEN',duration:'DAUER',exercises:'ÜBUNGEN',intensity:'INTENSITÄT',tapagain:'NOCHMAL TIPPEN ZUM START',begin:'PROTOKOLL STARTEN',params:'SITZUNGSPARAMETER',length:'TRAININGSDAUER',strain:'BELASTUNGSINDEX',sound:'TON',on:'EIN',off:'AUS',scalenote:'ÜBUNGS- UND PAUSENZEITEN SKALIEREN MIT DER TRAININGSDAUER. DER ABLAUF BLEIBT GLEICH.',confirm:'BESTÄTIGEN',standby:'BEREITHALTEN',abort:'ABBRECHEN',first:'ZUERST',remaining:'SEK ÜBRIG',current:'AKTUELLE ÜBUNG',rest:'ERHOLUNG',restT:'ERHOLUNG',next:'NÄCHSTE',total:'GESAMT',left:'ÜBRIG',pause:'PAUSE',resume:'WEITER',dir:'RICHTUNG WECHSELN',complete:'PROTOKOLL ABGESCHLOSSEN',return:'ZURÜCK',abortq:'× NOCHMAL ZUM ABBRECHEN',protocol:'PROTOKOLL',ready:'BEREIT',pending:'AUSSTEHEND',ex:'ÜBUNG',settings:'Einstellungen',prev:'Zurück',skip:'Überspringen',close:'Schließen',L:'LINKS',R:'RECHTS',min:'MIN',done:'ERLEDIGT',
+de:{org:'AMT FÜR KÖRPERLICHE INSTANDHALTUNG',select:'PROTOKOLL WÄHLEN',cleared:'FREIGEGEBEN',scan:'KÖRPERSCAN · ZIELZONEN',ant:'VORNE',post:'HINTEN',duration:'DAUER',exercises:'ÜBUNGEN',intensity:'INTENSITÄT',tapagain:'NOCHMAL TIPPEN ZUM START',paused:'PAUSIERT',tapres:'TIPPEN ZUM FORTSETZEN',begin:'PROTOKOLL STARTEN',params:'SITZUNGSPARAMETER',length:'TRAININGSDAUER',strain:'BELASTUNGSINDEX',sound:'TON',on:'EIN',off:'AUS',scalenote:'ÜBUNGS- UND PAUSENZEITEN SKALIEREN MIT DER TRAININGSDAUER. DER ABLAUF BLEIBT GLEICH.',confirm:'BESTÄTIGEN',standby:'BEREITHALTEN',abort:'ABBRECHEN',first:'ZUERST',remaining:'SEK ÜBRIG',current:'AKTUELLE ÜBUNG',rest:'ERHOLUNG',restT:'ERHOLUNG',next:'NÄCHSTE',total:'GESAMT',left:'ÜBRIG',pause:'PAUSE',resume:'WEITER',dir:'RICHTUNG WECHSELN',complete:'PROTOKOLL ABGESCHLOSSEN',return:'ZURÜCK',abortq:'× NOCHMAL ZUM ABBRECHEN',protocol:'PROTOKOLL',ready:'BEREIT',pending:'AUSSTEHEND',ex:'ÜBUNG',settings:'Einstellungen',prev:'Zurück',skip:'Überspringen',close:'Schließen',L:'LINKS',R:'RECHTS',min:'MIN',done:'ERLEDIGT',
  faces:['GEMÜTLICH','LEICHT','STANDARD','FORDERND','HEFTIG','TERMINAL'],
  prot:['UNTERER RÜCKEN','NACKEN & SCHULTERN','RUMPF','HÜFTE','OBERER RÜCKEN','GANZKÖRPER'],
  legend:['RÜCKENSTRECKER','GESÄSS','BAUCH · SEITLICHE BAUCHMUSKELN'],
  n:{bridge:'EINBEINIGE BRÜCKE',side:'SEITSTÜTZ MIT HÜFTHEBEN',bird:'BIRD DOG',plank:'UNTERARMSTÜTZ',circle:'KREIS-CRUNCH',rev:'REVERSE CRUNCH',toe:'TOE TAPS AUS TISCHPOSITION',swim:'SCHWIMMER'},
  c:{bridge:'FERSE DRÜCKT · HÜFTE HOCH · HALTEN',side:'HÜFTE SENKEN · HEBEN · KÖRPER IN LINIE',bird:'ARM + GEGENBEIN · RÜCKEN GERADE',plank:'BAUCH FEST · NICHT DURCHHÄNGEN · ATMEN',circle:'KLEINE KREISE · WECHSEL ZUR HALBZEIT',rev:'AUS TISCHPOSITION · STEISS ANHEBEN',toe:'EINEN FUSS SENKEN · TIPPEN · WECHSELN',swim:'ARME + BEINE HOCH · PADDELN'},alt:'IM WECHSEL'},
-sv:{org:'VERKET FÖR KROPPSLIGT UNDERHÅLL',select:'VÄLJ PROTOKOLL',cleared:'GODKÄNDA',scan:'KROPPSSKANNING · MÅLZONER',ant:'FRAMSIDA',post:'BAKSIDA',duration:'LÄNGD',exercises:'ÖVNINGAR',intensity:'INTENSITET',tapagain:'TRYCK IGEN FÖR ATT STARTA',begin:'STARTA PROTOKOLL',params:'PASSPARAMETRAR',length:'PASSLÄNGD',strain:'BELASTNINGSINDEX',sound:'LJUD',on:'PÅ',off:'AV',scalenote:'ÖVNINGS- OCH VILOTIDER SKALAS MED PASSLÄNGDEN. ORDNINGEN ÄR DENSAMMA.',confirm:'BEKRÄFTA',standby:'STÅ REDO',abort:'AVBRYT',first:'FÖRST',remaining:'SEK KVAR',current:'AKTUELL ÖVNING',rest:'VILA',restT:'VILA',next:'NÄSTA',total:'TOTALT',left:'KVAR',pause:'PAUS',resume:'FORTSÄTT',dir:'BYT RIKTNING',complete:'PROTOKOLL SLUTFÖRT',return:'TILLBAKA',abortq:'TRYCK × IGEN FÖR ATT AVBRYTA',protocol:'PROTOKOLL',ready:'REDO',pending:'VÄNTAR',ex:'ÖVNING',settings:'Inställningar',prev:'Föregående',skip:'Hoppa över',close:'Stäng',L:'VÄNSTER',R:'HÖGER',min:'MIN',done:'KLART',
+sv:{org:'VERKET FÖR KROPPSLIGT UNDERHÅLL',select:'VÄLJ PROTOKOLL',cleared:'GODKÄNDA',scan:'KROPPSSKANNING · MÅLZONER',ant:'FRAMSIDA',post:'BAKSIDA',duration:'LÄNGD',exercises:'ÖVNINGAR',intensity:'INTENSITET',tapagain:'TRYCK IGEN FÖR ATT STARTA',paused:'PAUSAT',tapres:'TRYCK FÖR ATT FORTSÄTTA',begin:'STARTA PROTOKOLL',params:'PASSPARAMETRAR',length:'PASSLÄNGD',strain:'BELASTNINGSINDEX',sound:'LJUD',on:'PÅ',off:'AV',scalenote:'ÖVNINGS- OCH VILOTIDER SKALAS MED PASSLÄNGDEN. ORDNINGEN ÄR DENSAMMA.',confirm:'BEKRÄFTA',standby:'STÅ REDO',abort:'AVBRYT',first:'FÖRST',remaining:'SEK KVAR',current:'AKTUELL ÖVNING',rest:'VILA',restT:'VILA',next:'NÄSTA',total:'TOTALT',left:'KVAR',pause:'PAUS',resume:'FORTSÄTT',dir:'BYT RIKTNING',complete:'PROTOKOLL SLUTFÖRT',return:'TILLBAKA',abortq:'TRYCK × IGEN FÖR ATT AVBRYTA',protocol:'PROTOKOLL',ready:'REDO',pending:'VÄNTAR',ex:'ÖVNING',settings:'Inställningar',prev:'Föregående',skip:'Hoppa över',close:'Stäng',L:'VÄNSTER',R:'HÖGER',min:'MIN',done:'KLART',
  faces:['VILSAMT','LÄTT','STANDARD','KRÄVANDE','HÅRT','TERMINAL'],
  prot:['LÄNDRYGG','NACKE & AXLAR','BÅL','HÖFTER','ÖVRE RYGG','HELKROPP'],
  legend:['RYGGSTRÄCKARE','SÄTESMUSKLER','MAGE · SNEDA BUKMUSKLER'],
@@ -363,7 +370,7 @@ function renderLang(){
  $('#figs').setAttribute('aria-label',T[lang].legend.join(', '));
  $('#legend').innerHTML=T[lang].legend.map(x=>`<span>■</span> ${x}`).join('<br>');
  renderLen();
- if(cur==='run')paint(true);
+ if(cur==='run'){paint(true);setPZ()}
 }
 function renderLen(){
  const d=durs(),l=level();
@@ -457,12 +464,15 @@ function loop(now){
  raf=requestAnimationFrame(loop);
 }
 function flash(txt){const f=$('#flash');f.textContent=txt;f.classList.add('show');setTimeout(()=>f.classList.remove('show'),1400)}
-function togglePause(){paused=!paused;paint(true)}
+function setPZ(){const z=$('#pz');z.classList.toggle('show',paused&&cur==='run');$('#pzT').textContent=t('paused');$('#pzS').textContent=t('tapres')}
+function togglePause(){paused=!paused;paint(true);setPZ();buzz(25);tone(paused?440:660,.08)}
 $('#pp').onclick=togglePause;
+$('#run').addEventListener('click',e=>{if(e.target.closest('button'))return;togglePause()});
+$('#pz').addEventListener('click',togglePause);
 $('#skip').onclick=()=>{si++;el=0;if(si>=steps.length){finish();return}enter()};
 $('#prev').onclick=()=>{if(el>2||si===0){el=0}else{si--;el=0}enter()};
 $('#xr').onclick=()=>{const n=Date.now();if(n-abortArm<2500){stopRun();show('home');return}abortArm=n;flash(t('abortq'))};
-function stopRun(){cancelAnimationFrame(raf);wake(false)}
+function stopRun(){cancelAnimationFrame(raf);wake(false);paused=false;setPZ()}
 function finish(){stopRun();SND.end();buzz([100,80,100,80,200]);show('done');
  $('#dP').textContent=t('protocol')+': '+T[lang].prot[sel];
  $('#dFace').innerHTML=face(level(),96);
@@ -471,7 +481,7 @@ $('#ret').onclick=()=>show('home');
 
 /* ---------- init ---------- */
 renderLang();show('home');
-if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js');
+if('serviceWorker'in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js');
 </script>
 </body>
 </html>
